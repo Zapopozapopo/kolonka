@@ -1,0 +1,132 @@
+<Window x:Class="Kolonka.App.PopupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Kolonka.App"
+        xmlns:vm="clr-namespace:Kolonka.AppCore.ViewModels;assembly=Kolonka.AppCore"
+        Title="Kolonka" Width="360" SizeToContent="Height" MaxHeight="640"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="True"
+        Background="{DynamicResource PanelBg}" AutomationProperties.AutomationId="KolonkaPopup">
+    <Window.Resources>
+        <local:SilenceModeTextConverter x:Key="SilenceText"/>
+    </Window.Resources>
+    <Border BorderBrush="{DynamicResource BorderBrushC}" BorderThickness="1" Padding="16,14,16,14">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Content="Settings" Padding="10,3" Click="OnSettings" AutomationProperties.AutomationId="SettingsButton"/>
+                <StackPanel>
+                    <TextBlock Text="Kolonka" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Subtle}" AutomationProperties.AutomationId="Summary"/>
+                </StackPanel>
+            </DockPanel>
+
+            <ItemsControl ItemsSource="{Binding Devices}" AutomationProperties.AutomationId="DeviceList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:DeviceViewModel}">
+                        <Border Background="{DynamicResource RowBg}" CornerRadius="8" Padding="12,10" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}" IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                              IsEnabled="{Binding CanToggle}" AutomationProperties.Name="{Binding Name}"
+                                              AutomationProperties.AutomationId="DeviceSwitch"/>
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding StatusText}" FontSize="12" Margin="0,2,0,6"
+                                           AutomationProperties.AutomationId="DeviceStatus" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Subtle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:DeviceUiState.Connected}"><Setter Property="Foreground" Value="{DynamicResource OkFg}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:DeviceUiState.Connecting}"><Setter Property="Foreground" Value="{DynamicResource WarnFg}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:DeviceUiState.Reconnecting}"><Setter Property="Foreground" Value="{DynamicResource WarnFg}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:DeviceUiState.NoAudio}"><Setter Property="Foreground" Value="{DynamicResource ErrorFg}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:DeviceUiState.NotResponding}"><Setter Property="Foreground" Value="{DynamicResource ErrorFg}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:DeviceUiState.Paused}"><Setter Property="Foreground" Value="{DynamicResource WarnFg}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:DeviceUiState.Error}"><Setter Property="Foreground" Value="{DynamicResource ErrorFg}"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Grid Grid.Row="2" Grid.ColumnSpan="2">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
+                                    <Slider Value="{Binding Volume, Mode=TwoWay}" SmallChange="0.01" LargeChange="0.05" AutomationProperties.Name="Volume"
+                                            AutomationProperties.AutomationId="DeviceVolume"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding VolumeText}" Style="{StaticResource Subtle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="EmptyHint" Text="Looking for AirPlay 2 speakers on your network…" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+
+            <TextBlock Text="Master volume" Style="{StaticResource Subtle}"/>
+            <Grid Margin="0,2,0,10">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
+                <Slider Value="{Binding MasterVolume, Mode=TwoWay}" SmallChange="0.01" LargeChange="0.05" AutomationProperties.Name="Master volume"/>
+                <TextBlock Grid.Column="1" Text="{Binding MasterVolume, StringFormat={}{0:P0}}" Style="{StaticResource Subtle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+
+            <Expander Header="Audio" Foreground="{DynamicResource TextFg}" x:Name="AudioExpander">
+                <StackPanel Margin="0,6,0,0">
+                    <TextBlock Text="Capture source" Style="{StaticResource Subtle}"/>
+                    <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource, Mode=TwoWay}" DisplayMemberPath="Name"
+                              Margin="0,2,0,8" AutomationProperties.AutomationId="SourceCombo"/>
+                    <TextBlock Text="Delay (buffer before playback; lower = closer to the picture, higher = more robust)" Style="{StaticResource Subtle}" TextWrapping="Wrap"/>
+                    <ComboBox x:Name="LatencyBox" SelectedValue="{Binding LatencySeconds, Mode=TwoWay}" SelectedValuePath="Seconds" DisplayMemberPath="Label" Margin="0,2,0,2"
+                              AutomationProperties.AutomationId="LatencyCombo"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
+                        <TextBlock Text="or exact delay:" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="LatencyMsBox" Width="70" Text="{Binding LatencyMs, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                                 AutomationProperties.AutomationId="LatencyMsBox" ToolTip="Milliseconds, 5 to 5000. Applied when you leave the box or press Enter; receivers reconnect (about 2 s gap)."/>
+                        <TextBlock Text="ms" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding LatencyHint}" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Text="When the PC is silent" Style="{StaticResource Subtle}"/>
+                    <ComboBox x:Name="SilenceBox" SelectedItem="{Binding Silence, Mode=TwoWay}" Margin="0,2,0,0">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding Converter={StaticResource SilenceText}}"/></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="Silence timeout before pausing" Style="{StaticResource Subtle}" Margin="0,8,0,0"/>
+                    <ComboBox x:Name="TimeoutBox" SelectedItem="{Binding SilenceTimeoutSeconds, Mode=TwoWay}" ItemStringFormat="{}{0} s" Margin="0,2,0,8"
+                              IsEnabled="{Binding IsPauseMode}"/>
+                    <TextBlock Text="Capture level" Style="{StaticResource Subtle}"/>
+                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding CaptureLevel, Mode=OneWay}" Height="6" Margin="0,4,0,0"
+                                 Foreground="{DynamicResource Accent}" Background="{DynamicResource BorderBrushC}" BorderThickness="0"
+                                 AutomationProperties.AutomationId="CaptureLevel"/>
+                </StackPanel>
+            </Expander>
+
+            <Expander Header="Video sync" Foreground="{DynamicResource TextFg}" x:Name="VideoExpander">
+                <StackPanel Margin="0,6,0,0">
+                    <TextBlock Text="Browser video (YouTube in Chrome/Edge) cannot be delayed; play it here and the picture waits for the sound." Style="{StaticResource Subtle}" TextWrapping="Wrap"/>
+                    <DockPanel Margin="0,4,0,0">
+                        <Button DockPanel.Dock="Right" Content="Browse…" Click="OnBrowseVideo" Margin="6,0,0,0"/>
+                        <TextBox Text="{Binding VideoSource, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="VideoSource"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,6,0,0">
+                        <Button DockPanel.Dock="Right" Content="Test sync" Click="OnTestSync" Margin="6,0,0,0" AutomationProperties.AutomationId="TestSync"/>
+                        <Button Content="Play video in sync" Click="OnPlayVideo" AutomationProperties.AutomationId="PlayVideo"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,6,0,0">
+                        <ComboBox DockPanel.Dock="Right" Width="70" x:Name="PlayerBox" SelectedItem="{Binding VideoPlayer, Mode=TwoWay}"/>
+                        <TextBlock Text="Fine trim (ms, + = picture waits longer)" Style="{StaticResource Subtle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBox Text="{Binding VideoTrimMs, UpdateSourceTrigger=LostFocus}" Width="80" HorizontalAlignment="Left" Margin="0,2,0,0" AutomationProperties.AutomationId="VideoTrim"/>
+                    <TextBlock Text="{Binding VideoDelayText}" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding VideoStatus}" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Expander>
+
+            <DockPanel Margin="0,12,0,0">
+                <Button DockPanel.Dock="Right" Content="Quit" Click="OnQuit" AutomationProperties.AutomationId="QuitButton"/>
+                <Button DockPanel.Dock="Right" Content="Log" Margin="0,0,6,0" Click="OnLog"/>
+                <TextBlock Text="AirPlay 2 only" Style="{StaticResource Subtle}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</Window>

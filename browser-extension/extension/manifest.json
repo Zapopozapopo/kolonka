@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Kolonka A/V sync",
+  "version": "1.0.0",
+  "description": "While Kolonka streams your PC's sound to AirPlay speakers, plays a page's audio earlier than its video by Kolonka's delay so picture and sound line up again. Off until you switch it on.",
+  "minimum_chrome_version": "108",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": ["*://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Kolonka A/V sync", "default_popup": "popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

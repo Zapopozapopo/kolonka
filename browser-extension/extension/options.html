@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kolonka A/V sync</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 14px system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; }
+  h2 { font-size: 15px; margin-top: 24px; }
+  li { margin: 4px 0; } button, input { font: inherit; }
+  .muted { opacity: .7; }
+</style>
+<h1>Kolonka A/V sync</h1>
+<p class="muted">The extension does nothing until it is switched on (toolbar icon) and only acts on sites listed here, and only while Kolonka is streaming. It never reads page content.</p>
+<h2>Allowed sites</h2>
+<ul id="sites"></ul>
+<p><button id="yt">Allow YouTube and Twitch</button></p>
+<p>Another site: <input id="host" placeholder="example.com" size="28"> <button id="add">Allow</button></p>
+<h2>Advanced</h2>
+<p><label><input type="checkbox" id="workers"> Also hook Media Source players that run in a Web Worker (experimental, can break pages that use workers; reload the tab after changing)</label></p>
+<p><label>Kolonka port <input id="port" type="number" min="1024" max="65535" style="width:6em"></label> <span class="muted">(default 47321)</span></p>
+<script src="options.js"></script>

@@ -1,0 +1,3 @@
+latency_s,seconds,packets,rtx_req,rtx_pkts,rtx_sent,rtx_miss,rtx_per_min,timing_req,timing_reply_p99_ms,timing_reply_max_ms,feedback_ok,events,reconnects,dropped_down,gaps_skipped,send_errors,src_dropped,iv_p50_ms,iv_p99_ms,iv_p999_ms,iv_max_ms,iv_over16,iv_over32,cost_p99_ms,cost_max_ms,pkt_p99_ms,pkt_max_ms,cpu_pct_core,gc0,gc1,gc2,gc_pause_ms,alloc_kb_per_s,ws_mb_start,ws_mb_end,threads
+0.5,45.0,5638,0,0,0,0,0.0,18,0.20,0.12,23,0,0,0,0,0,0,9.8,11.7,12.4,13.2,0,0,0.20,0.26,0.20,0.26,2.95,1,0,0,2.0,261,53,62,23
+0.25,45.0,5638,0,0,0,0,0.0,18,0.30,0.21,23,0,0,0,0,0,0,9.8,11.7,12.7,13.7,0,0,0.20,2.04,0.20,2.04,2.92,2,1,0,2.8,262,72,68,21

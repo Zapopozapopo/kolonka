@@ -1,0 +1,11 @@
+<Project>
+  <!-- Shared metadata. The release script and CI override Version with -p:Version=x.y.z (from the git tag). -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>Maksym Kalin</Authors>
+    <Product>Kolonka</Product>
+    <Copyright>Copyright (c) 2026 Maksym Kalin. MIT License.</Copyright>
+    <Description>Stream Windows system audio to AirPlay 2 speakers.</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

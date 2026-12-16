@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><title>Kolonka A/V sync test page</title>
+<style>body{font:14px system-ui;margin:12px}video{width:640px;background:#000}pre{background:#eee;padding:8px}</style>
+<h3>MSE clock test (video flash vs audio beep at every full second)</h3>
+<video id="v" playsinline></video>
+<pre id="out">loading…</pre>
+<script>
+// Query: ?worker=1  MSE runs in a dedicated worker (video.srcObject = handle)
+//        ?seekAt=S&seekTo=T  seek to T after S seconds of playback
+//        ?flush=1  after a seek, drop the buffers and refill from the segment containing T (like a real player; default keeps them)
+const Q = new URLSearchParams(location.search);
+const V = 'video/mp4; codecs="avc1.4d401f"', A = 'audio/mp4; codecs="mp4a.40.2"';
+const v = document.getElementById('v'), out = document.getElementById('out');
+const R = window.__r = { flashes: [], beeps: [], waiting: 0, done: false, err: null, quality: null, seeks: [], hookStatus: [] };
+
+// ---- split a fragmented mp4 into init + 1 s fragments (moof+mdat)
+async function load(url) {
+  const buf = new Uint8Array(await (await fetch(url)).arrayBuffer());
+  const dv = new DataView(buf.buffer); const segs = []; let init = 0, i = 0, cur = null;
+  while (i < buf.length) {
+    const size = dv.getUint32(i), type = String.fromCharCode(...buf.subarray(i + 4, i + 8));
+    if (type === 'moof') { cur = i; }
+    if (type === 'mdat' && cur !== null) { segs.push(buf.subarray(cur, i + size)); cur = null; }
+    else if (type !== 'moof' && type !== 'mdat') init = i + size;
+    i += size;
+  }
+  return { init: buf.subarray(0, init), segs };
+}
+const updateend = (sb) => new Promise(r => sb.addEventListener('updateend', r, { once: true }));
+const whenIdle = async (sb) => { while (sb.updating) await updateend(sb); };
+
+// ---- the "player": keeps ~2.5 s buffered ahead of currentTime, refills from the segment of a seek target
+async function player(ms, getTime, onSeekHandler) {
+  const sv = ms.addSourceBuffer(V), sa = ms.addSourceBuffer(A);
+  const [vd, ad] = await Promise.all([load('video.mp4'), load('audio.mp4')]);
+  sv.appendBuffer(vd.init); await updateend(sv); sa.appendBuffer(ad.init); await updateend(sa);
+  let next = 0, busy = false;
+  onSeekHandler((t) => { if (Q.get('flush') === '1') { next = Math.floor(t); } else { next = Math.max(next, 0); } });
+  const target = vd.segs.length;
+  const tick = async () => {
+    if (busy) return; busy = true;
+    try {
+      while (next < target) {
+        const ahead = next - getTime();           // segments are 1 s long and start at integer seconds
+        if (ahead > 2.5) break;
+        await whenIdle(sv); await whenIdle(sa);
+        // like dash.js/YouTube: page sets its own timestampOffset/window (0) and appends; the extension must not be visible to it
+        sv.appendBuffer(vd.segs[next]); sa.appendBuffer(ad.segs[next]);
+        await updateend(sv); await whenIdle(sa);
+        next++;
+      }
+      if (next >= target && ms.readyState === 'open') ms.endOfStream();
+    } finally { busy = false; }
+  };
+  setInterval(tick, 150); tick();
+  window.__sb = { sa, sv };
+}
+
+async function startMain() {
+  const ms = new MediaSource(); v.src = URL.createObjectURL(ms);
+  await new Promise(r => ms.addEventListener('sourceopen', r, { once: true }));
+  let seekCb = () => {};
+  v.addEventListener('seeking', () => { R.seeks.push({ to: v.currentTime }); seekCb(v.currentTime); });
+  await player(ms, () => v.currentTime, (cb) => seekCb = cb);
+}
+async function startWorker() {
+  // A blob worker whose URL is revoked at once, like real players (only these are hooked by the extension).
+  const code = await (await fetch('mse-worker.js')).text();
+  const u = URL.createObjectURL(new Blob(['self.BASE=' + JSON.stringify(location.href) + ';\n', code], { type: 'text/javascript' }));
+  const w = new Worker(u);
+  URL.revokeObjectURL(u);
+  const handle = await new Promise(r => w.onmessage = (e) => r(e.data));
+  v.srcObject = handle;
+}
+
+// ---- audio: element -> analyser graph (NOT connected to the speakers: the test is silent); beep onsets in wall-clock time
+const ctx = new AudioContext(); const src = ctx.createMediaElementSource(v);
+const sp = ctx.createScriptProcessor(256, 2, 1); let lastOnset = -9;
+sp.onaudioprocess = (e) => {
+  const d = e.inputBuffer.getChannelData(0);
+  for (let i = 0; i < d.length; i++) {
+    if (Math.abs(d[i]) > 0.1 && (e.playbackTime - lastOnset) > 0.5) {
+      lastOnset = e.playbackTime; const ts = ctx.getOutputTimestamp();
+      R.beeps.push({ t: ts.performanceTime + ((e.playbackTime + i / ctx.sampleRate) - ts.contextTime) * 1000, media: v.currentTime }); break;
+    }
+  }
+};
+src.connect(sp); sp.connect(ctx.destination);   // sp outputs silence
+// ---- video: flash detection per presented frame
+const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d', { willReadFrequently: true });
+let white = false;
+function onFrame(now, md) {
+  g.drawImage(v, 0, 0, 4, 4); const px = g.getImageData(1, 1, 1, 1).data;
+  const w = px[0] > 240 && px[1] > 240 && px[2] > 240;
+  if (w && !white) R.flashes.push({ t: md.expectedDisplayTime, media: md.mediaTime });
+  white = w; if (!v.ended) v.requestVideoFrameCallback(onFrame);
+}
+v.requestVideoFrameCallback(onFrame);
+v.addEventListener('waiting', () => R.waiting++);
+v.addEventListener('ended', () => { R.done = true; R.quality = JSON.parse(JSON.stringify(v.getVideoPlaybackQuality())); out.textContent = JSON.stringify(R).slice(0, 2000); });
+v.addEventListener('error', () => R.err = String(v.error && v.error.message));
+// status of the hook (test only): ask the extension's page hook for what it believes
+addEventListener('message', (e) => { if (e.source === window && e.data && e.data.__kolonka === 3) R.hookStatus.push({ at: performance.now(), s: e.data.status }); });
+setInterval(() => postMessage({ __kolonka: 2 }, '*'), 500);
+if (Q.get('seekAt')) setTimeout(() => { v.currentTime = parseFloat(Q.get('seekTo')); }, parseFloat(Q.get('seekAt')) * 1000);
+(Q.get('worker') === '1' ? startWorker() : startMain()).then(() => ctx.resume()).then(() => v.play()).catch(e => { R.err = String(e); R.done = true; });
+</script>

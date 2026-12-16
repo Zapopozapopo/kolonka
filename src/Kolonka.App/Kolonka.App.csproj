@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kolonka.Core\Kolonka.Core.csproj" />
+    <ProjectReference Include="..\Kolonka.Audio\Kolonka.Audio.csproj" />
+    <ProjectReference Include="..\Kolonka.AppCore\Kolonka.AppCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Avoid WPF/WinForms type-name ambiguity (Application, Clipboard...): WinForms types are used with explicit usings only. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- WinForms is used only for System.Windows.Forms.NotifyIcon (tray icon) and Screen. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Kolonka</AssemblyName>
+    <RootNamespace>Kolonka.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\kolonka.ico</ApplicationIcon>
+    <!-- Self-contained single-file publish is driven by scripts\build-release.ps1 (WPF cannot be trimmed). -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+</Project>

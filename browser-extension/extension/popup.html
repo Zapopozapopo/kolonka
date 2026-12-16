@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 13px system-ui, sans-serif; width: 300px; margin: 0; padding: 12px; }
+  h1 { font-size: 14px; margin: 0 0 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
+  .muted { opacity: .7; font-size: 12px; }
+  button { font: inherit; padding: 4px 10px; }
+  .sw { width: 38px; height: 22px; accent-color: #2e7d32; }
+  #tab { border-top: 1px solid #8884; padding-top: 8px; margin-top: 8px; }
+  a { color: inherit; }
+</style>
+<h1>Kolonka A/V sync</h1>
+<div class="row"><label for="on"><b>Enabled</b></label><input id="on" type="checkbox" class="sw"></div>
+<div id="kolonka" class="muted"></div>
+<div id="tab">
+  <div id="site" class="muted"></div>
+  <div class="row"><button id="allow" hidden></button><button id="revoke" hidden>Stop on this site</button></div>
+  <div id="hook" class="muted"></div>
+</div>
+<div class="row"><a href="#" id="opts" class="muted">Sites &amp; settings</a></div>
+<script src="popup.js"></script>
