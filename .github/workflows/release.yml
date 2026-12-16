@@ -40,6 +40,6 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $files = Get-ChildItem artifacts -File | Where-Object { $_.Extension -in '.exe', '.zip' -or $_.Name -eq 'SHA256SUMS.txt' } | ForEach-Object FullName
-          $ghArgs = @('release', 'create', $tag, '--title', "Kolonka $tag", '--generate-notes')
+          $ghArgs = @('release', 'create', $tag, '--title', "Kolonka $tag", '--generate-notes', '--notes', 'Not code-signed: on the SmartScreen warning choose More info, then Run anyway. Browser extension (optional): unzip the AV-Sync-Extension zip and follow its README.txt.')
           if ($tag -match '-') { $ghArgs += '--prerelease' }
           gh @ghArgs @files

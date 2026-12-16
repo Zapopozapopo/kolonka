@@ -82,7 +82,13 @@ powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 The installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`). Pushing a tag such as `v0.1.0` makes GitHub Actions build and publish a release.
 
 ## Browser extension (optional)
-In Chrome or Edge open the extensions page, turn on developer mode, choose "Load unpacked" and pick `browser-extension\extension`. It is off until you switch it on; see [browser-extension/README.md](browser-extension/README.md).
+For video in Chrome or Edge: while Kolonka streams, it plays the page's sound earlier so it lines up with the picture.
+
+1. Download `Kolonka-AV-Sync-Extension-<version>.zip` from the Releases page and unzip it to a folder you will keep (from source, use `browser-extension\extension`).
+2. Open `chrome://extensions` (or `edge://extensions`), turn on "Developer mode", click "Load unpacked" and pick the folder with `manifest.json`.
+3. With Kolonka streaming, open the video site, click the extension's icon, turn on "Enabled", click "Allow on this site" and reload the tab.
+
+It is off until you switch it on and works only on sites you allow. It has no effect on plain video files or on players that send sound and picture in one stream. Netflix and Edge are untested. Details: [docs/AV-SYNC-EXTENSION.md](docs/AV-SYNC-EXTENSION.md).
 
 ## Troubleshooting
 - *No speakers listed:* they must be on the same subnet as the PC (VPN adapters and "guest" Wi-Fi often block multicast). Run `Kolonka.Cli list --all` to see what is visible.
