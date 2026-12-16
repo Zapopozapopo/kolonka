@@ -20,7 +20,7 @@ Kolonka lives in the system tray. Pick a speaker, flip its switch, and whatever 
 ## Limitations (please read)
 - **AirPlay 2 only.** Legacy AirPlay 1 / RAOP-only receivers (old AirPort Express, many third-party speakers in their default mode) are *not* supported, and there is no fallback. Devices that require a PIN/password or an Apple ID/HomeKit approval are hidden.
 - Windows 11 x64 (developed and tested there; Windows 10 should work but is untested).
-- Audio is sent as uncompressed ALAC (about 1.4 Mbit/s per speaker) with a playout delay of 0.75-5 s (default 2 s). That is fine for music and video-with-delay, not for gaming or live monitoring.
+- Audio is sent as uncompressed ALAC (about 1.4 Mbit/s per speaker) with a playout delay of 0.5-5 s (default 0.75 s). That is fine for music and video-with-delay, not for gaming or live monitoring.
 - Playing to several speakers in sync relies on the receivers' clocks following Kolonka's; only single-speaker use has been tested on real hardware so far.
 - Stereo pairs and speaker groups are treated as one speaker (the group leader); not tested on real pairs.
 - No FairPlay, so receivers that insist on it (some Apple TV / third-party firmware configurations) will not work.
@@ -28,7 +28,7 @@ Kolonka lives in the system tray. Pick a speaker, flip its switch, and whatever 
 ## Install
 Download `Kolonka-Setup-<version>.exe` (or the portable `.zip`) from the Releases page. The installer adds a Start-menu entry, an optional "start with Windows" setting, and a Windows Firewall rule for Kolonka's UDP sockets (it needs administrator rights for that; the uninstaller removes the rule). Settings and logs are left in `%APPDATA%\Kolonka` on uninstall.
 
-The executables are not code-signed yet, so Windows SmartScreen may warn on first run ("More info" then "Run anyway").
+**The releases are not code-signed.** Windows SmartScreen will say "Windows protected your PC": choose "More info", then "Run anyway". Some antivirus tools may also flag unsigned files. To check a download, compare `Get-FileHash <file>` with `SHA256SUMS.txt` on the release page, or build it yourself (below).
 
 ## How it works
 ```
@@ -54,10 +54,18 @@ Sound reaches the speaker `delay` (default 0.75 s, selectable 0.5-5 s) plus roug
 
 Limitations: only videos opened through this launcher are shifted; players other than VLC and mpv are not supported; VLC's own YouTube support depends on its version; nothing is installed automatically.
 
-## Build and run
-Requires the .NET 8 SDK on Windows. (`scripts\setup-dev.ps1` installs the tools with winget.)
+## How to build
+You need Windows, Git and the .NET 8 SDK:
 
 ```powershell
+winget install Git.Git Microsoft.DotNet.SDK.8
+```
+
+Open a new terminal, then:
+
+```powershell
+git clone https://github.com/Zapopozapopo/kolonka.git
+cd kolonka
 dotnet build
 dotnet test
 dotnet run --project src/Kolonka.App          # tray app (use --show to open the popup, --data-dir <dir> for a scratch profile)
@@ -72,6 +80,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 ```
 
 The installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`). Pushing a tag such as `v0.1.0` makes GitHub Actions build and publish a release.
+
+## Browser extension (optional)
+In Chrome or Edge open the extensions page, turn on developer mode, choose "Load unpacked" and pick `browser-extension\extension`. It is off until you switch it on; see [browser-extension/README.md](browser-extension/README.md).
 
 ## Troubleshooting
 - *No speakers listed:* they must be on the same subnet as the PC (VPN adapters and "guest" Wi-Fi often block multicast). Run `Kolonka.Cli list --all` to see what is visible.

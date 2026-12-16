@@ -215,6 +215,7 @@ public class CaptureSupervisorTests
         be.HangNextDispose = true;
         src.Start();
         await Eventually(() => src.State == AudioSourceState.Running, "running");
+        await Eventually(() => src.Health.Callbacks > 5, "heartbeats"); // a device that never called back is not judged as stalled
         be.Last.Wedge();
         await Eventually(() => be.Opens >= 2 && src.State == AudioSourceState.Running, "rebuilt despite the hung close", ms: 6000);
         lock (log) Assert.Contains(log, l => l.Contains("abandoning"));

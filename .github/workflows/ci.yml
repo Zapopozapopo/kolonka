@@ -28,6 +28,18 @@ jobs:
       - name: Test
         run: dotnet test Kolonka.sln -c Release --no-build --logger "trx;LogFileName=results.trx" --results-directory TestResults
 
+      # Error annotations are readable on the run page without signing in; the full log is not.
+      - name: Name the failed tests
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem TestResults -Filter *.trx -ErrorAction SilentlyContinue | ForEach-Object {
+            ([xml](Get-Content $_.FullName -Raw)).TestRun.Results.UnitTestResult | Where-Object outcome -eq 'Failed' | ForEach-Object {
+              $msg = "$($_.Output.ErrorInfo.Message)" -replace '\r?\n', ' '
+              Write-Host "::error title=Test failed::$($_.testName): $msg"
+            }
+          }
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

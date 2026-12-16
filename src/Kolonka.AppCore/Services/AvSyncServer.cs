@@ -115,7 +115,7 @@ public sealed class AvSyncServer : IDisposable
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromSeconds(2));
+            timeout.CancelAfter(TimeSpan.FromSeconds(5));
             var s = client.GetStream();
             var buf = new byte[8192]; int n = 0;
             while (n < buf.Length)
